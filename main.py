@@ -3,6 +3,7 @@ import ctypes
 from mss import MSS
 import colorsys
 from coloraide import Color
+from classes import ColorCLS
 
 
 # teilt windows mit das das Programm DPI aware ist, damit die Mausposition auch bei Skalierung korrekt gelesen werden kann
@@ -20,6 +21,10 @@ def get_rgb(): #Gibt RGB Farbwerte des Pixel an der Cursor Position aus
         r, g, b = sct.grab(monitor).rgb
     return (r,g,b)
 
+def save_color(ColorCLS): #Speichert die ausgewählte Farbe
+    with open("colors.txt", "a") as f:
+        f.write(f"{ColorCLS.name},{ColorCLS.rgb},{ColorCLS.hex},{ColorCLS.hsl},{ColorCLS.hsv},{ColorCLS.oklch}\n")
+
 
 def on_click(x, y, button, pressed): #Gibt Farbwerte des ausgewählten Pixels in 5 Farbformaten aus
     if button == mouse.Button.left and pressed:
@@ -35,6 +40,8 @@ def on_click(x, y, button, pressed): #Gibt Farbwerte des ausgewählten Pixels in
         print(hsv_val)
         oklch_val = Color(hex_val).convert("oklch").to_string()
         print(oklch_val)
+        color = ColorCLS(hex_val, rgb_val, hex_val, hsl_val, hsv_val, oklch_val)
+        save_color(color)
         return False
 
 with mouse.Listener(on_click = on_click) as listener: #startet Listener für den nächsten Linksklick
