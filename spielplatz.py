@@ -1,3 +1,10 @@
-def save_to_file(self, filename="colors.txt"):
-        with open(filename, "a") as f:
-            f.write(f"{self.name},{self.rgb},{self.hex},{self.hsl},{self.hsv},{self.oklch}\n")
+import json
+
+def save_to_file(self, file="colors.json"):
+        with open(file, "r") as f:
+            for line in f:
+                entry = json.loads(line)
+                colors_dict[entry[0]] = entry[1]
+
+
+        
