@@ -1,1 +1,0 @@
-with open("colors.txt", "a") as f:
