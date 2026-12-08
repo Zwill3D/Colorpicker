@@ -1,13 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 import pyperclip
-from logik import start_listener
+from logik import start_listener, save_colors, load_colors
 
-
-
-#palette rot #BE2226 | orange #F25826 | braun #94683B | hellbraun #CFB485 | schwarz #171717
-
-def run(colors_dict):
+def run(colors_dict, current_color):
 
     root = tk.Tk()  
     root.title("Colorpicker")
@@ -43,10 +39,10 @@ def run(colors_dict):
     frame_color = tk.Frame(FrameColorpicker, relief="solid", bd=0, highlightthickness=2, highlightbackground="#BE2226", highlightcolor="#BE2226", background="#F25826")
     frame_color.grid(row=1, column=0, columnspan=2, rowspan=5)
 
-    canvavs_color = tk.Canvas(frame_color, width=150, height=150, bg="white")
-    canvavs_color.grid(row=0, column=0, padx=5, pady=5)
+    canvas_color = tk.Canvas(frame_color, width=150, height=150, bg="white")
+    canvas_color.grid(row=0, column=0, padx=5, pady=5)
 
-    combobox_colors = ttk.Combobox(frame_color, values=("peter", "klaus", "maya", "ulfred"), state="readonly", width=20) #list(colors_dict.keys())
+    combobox_colors = ttk.Combobox(frame_color, values=("peter", "klaus", "maya", "ulfred"), state="readonly", width=20) 
     combobox_colors.grid(row=1, column=0, padx=5, pady=5)
     combobox_colors.set("Farbkatalog")
 
@@ -119,6 +115,14 @@ def run(colors_dict):
     button_5_copy = ttk.Button(frame_5, text="Copy", command=lambda: pyperclip.copy(label_5_value.cget("text")))
     button_5_copy.pack(side="right", padx=5, pady=5)
 
+    def update_color_values(current_color):
+        canvas_color.config(bg=current_color[0])
+        label_1_value.config(text=current_color[1])
+        label_2_value.config(text=current_color[0])
+        label_3_value.config(text=current_color[2])
+        label_4_value.config(text=current_color[3])
+        label_5_value.config(text=current_color[4])
+
     #FrameButtons
     frame_buttons = tk.Frame(FrameColorpicker, relief="solid", bd=0, highlightthickness=2, highlightbackground="#BE2226", highlightcolor="#BE2226", background="#F25826")
     frame_buttons.grid(row=6, column=0, columnspan=7, pady=5)
@@ -126,7 +130,15 @@ def run(colors_dict):
     button_save_color = ttk.Button(frame_buttons, text="Farbe speichern") 
     button_save_color.pack(side="left", padx=5, pady=5)
 
-    button_pick_color = ttk.Button(frame_buttons, text="Farbe erkennen", command=lambda: start_listener(colors_dict))
+    button_pick_color = ttk.Button(
+        frame_buttons,
+        text="Farbe erkennen",
+        command=lambda: start_listener(
+            colors_dict,
+            current_color,
+            lambda color: root.after(0, update_color_values, color),
+        ),
+    )
     button_pick_color.pack(side="left", padx=5, pady=5)
 
     #FrameSearch
